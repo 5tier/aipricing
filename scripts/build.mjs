@@ -197,6 +197,73 @@ ${(() => {
   Platform&quot; — a developer credit separate from the subscription&#39;s own usage allowance.</p>
 `})()}
 
+<h2>Opus 5.5 for $100: Copilot Max vs Claude Max</h2>
+<p class="quota">Same model, same money. Both vendors price Opus 5.5 identically — $4 input, $0.20 cached
+read, $5 cache write, $20 output per million tokens — so nothing below comes from one side discounting
+the model. What differs is the shape of the plan around it.</p>
+${(() => {
+  const OPUS = { in: 4, cached: 0.20, write: 5, out: 20 };
+  const W = WORKLOAD, C = WORKLOAD_BOUNDS.cold.w;
+  const taskUsd = (w) => (w.input / 1e6) * OPUS.in + (w.cached / 1e6) * OPUS.cached + (w.output / 1e6) * OPUS.out;
+  const copilot = 20_000 * 0.01;   // 20,000 credits at $0.01, published by GitHub
+  const claudePot = 100;           // published API-credit allowance, a separate developer pot
+  const tw = taskUsd(W), tc = taskUsd(C);
+  const row = (label, a, b, note) => `<tr><th scope="row">${label}${note ? `<span class="offpeak">${esc(note)}</span>` : ''}</th><td>${a}</td><td>${b}</td></tr>`;
+  return `
+  <table class="plans">
+    <thead><tr><th scope="col"></th><th scope="col">Copilot Max</th><th scope="col">Claude Max</th></tr></thead>
+    <tbody>
+      ${row('Model spend included', `<span class="price">$${copilot}</span>`, `<span class="price">$${claudePot}</span>`, 'GitHub credits vs Anthropic API credits')}
+      ${row('Opus 5.5 sessions, warm cache', `${Math.floor(copilot / tw)}`, `${Math.floor(claudePot / tw)}`)}
+      ${row('Opus 5.5 sessions, cold cache', `${Math.floor(copilot / tc)}`, `${Math.floor(claudePot / tc)}`)}
+      ${row('Cost per session', `$${tw.toFixed(2)}`, `$${tw.toFixed(2)}`, 'identical rates at both vendors')}
+      ${row('Time-window cap', 'None. Credits pool monthly, reset on the 1st at 00:00 UTC, no rollover.',
+            'Rolling five-hour window plus a weekly cap. Web, desktop, mobile and Claude Code share one pool.')}
+      ${row('Usage beyond the allowance', 'Buy more credits at the same per-token rates, subject to a budget you set.',
+            'Anthropic&#39;s pricing page describes no way to buy extra usage on Max; changing plans means upgrading (Ultra, $200). Stated as absence of an option, not a confirmed prohibition.')}
+      ${row('What else the $100 buys', 'Every hosted model through one metered pool: GPT, Gemini, Claude. Plus code completions, IDE integrations, cloud agents.',
+            '5x Pro usage in Claude Code and chat, including Fable up to half the weekly limit — <strong>not quantified by Anthropic</strong>, plus early access and priority at high traffic.')}
+    </tbody>
+  </table>
+
+  <h3>The part that cannot be measured, bounded</h3>
+  <p class="quota">Claude Max&#39;s $100 of API credits are explicitly &quot;to build on the Claude Platform&quot; —
+  a developer pot, not the subscription&#39;s own usage. The plan quota itself is stated only as &quot;5x Pro
+  usage every 5 hours and every week&quot;, with no token or credit figure published anywhere. So the honest
+  statement is a break-even, not a total:</p>
+  <table class="plans">
+    <thead><tr><th scope="col">If Claude Max plan usage is worth…</th><th scope="col">Total value</th><th scope="col">vs Copilot $200</th></tr></thead>
+    <tbody>
+      ${[50, 100, 150, 200].map((x) => {
+        const tot = claudePot + x;
+        const verdict = tot > copilot ? 'Claude ahead' : tot === copilot ? 'tie' : 'Copilot ahead';
+        return `<tr><th scope="row">~$${x}/mo</th><td>$${tot}</td><td class="${tot >= copilot ? 'price' : 'quota'}">${verdict}</td></tr>`;
+      }).join('')}
+    </tbody>
+  </table>
+  <p class="quota"><strong>Claude Max wins on measurable value only if its unquantified plan usage is worth
+  more than $100/month.</strong> That is plausible — five times a $20 plan&#39;s allowance, on a vendor whose
+  flagship models cost $4/$20 per million tokens — but Anthropic publishes no number, so this site states
+  the threshold rather than picking a figure. Anyone quoting an exact &quot;sessions per month&quot; for
+  Claude Max is guessing.</p>
+
+  <h3>Where the shapes actually differ</h3>
+  <p class="quota"><strong>Copilot rewards steady heavy use; Claude Max punishes bursts less gently.</strong>
+  Copilot&#39;s $200 has no per-session ceiling, so a long overnight agent run is limited only by the balance.
+  Claude Max re-fills on a rolling five-hour window, which caps what any single stretch can consume even
+  when the weekly total still has room — and because web, desktop, mobile and Claude Code draw from the
+  same pool, casual chat during the day eats into coding capacity.</p>
+  <p class="quota"><strong>Overrun behaviour differs, though asymmetrically evidenced.</strong> GitHub states
+  plainly that you can purchase more credits and keep working, under a budget you set. Anthropic&#39;s pricing
+  page offers no equivalent statement — it describes limits and plan changes, never a top-up. That is
+  evidence of an absent option rather than proof one does not exist, so treat this row as
+  &quot;documented for Copilot, undocumented for Claude&quot;. If it holds, a month that slightly overshoots
+  costs a few dollars of credits on one side and a $100 upgrade on the other.</p>
+  <p class="quota"><strong>Cache writes cost real money on both.</strong> Opus 5.5 charges $5 per million
+  written-to-cache tokens against $0.20 to read them. Neither plan waives this, so a workflow that rewrites
+  its context constantly is expensive in both columns regardless of which subscription you hold.</p>
+`})()}
+
 <h2>Side by side by usage</h2>
 <p class="quota">One shared axis: what each plan&#39;s included quota is worth at that vendor&#39;s own
 pay-as-you-go API rate. A plan appears only if its vendor publishes <em>both</em> how quota is consumed
