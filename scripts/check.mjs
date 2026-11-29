@@ -51,6 +51,6 @@ if (!errors.length) {
 }
 
 await writeFile(new URL('../data/latest-report.json', import.meta.url),
-  JSON.stringify({ at: current.fetchedAt, errors, warnings, changes }, null, 2));
+  JSON.stringify({ at: current.fetchedAt, errors, warnings, changes, priceChanged: changes.length > 0 }, null, 2));
 
 process.exit(errors.length ? 1 : 0);

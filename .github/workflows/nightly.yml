@@ -49,14 +49,23 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      # Only reached when the build gate passed, so we never commit an unverified snapshot.
-      - name: Commit updated data snapshot
+      # Snapshot is committed only when a price actually moved. Prices are published in
+      # dist/prices.json on every deploy regardless, so an unchanged night loses nothing by not
+      # committing; and a repo that fills with identical nightly blobs stops being a readable
+      # change history. Gate reads the flag check.mjs wrote, so this cannot drift from the gate.
+      - name: Commit data snapshot (only if prices changed)
+        id: commit
         run: |
+          CHANGED=$(node -e "import('node:fs').then(fs=>console.log(JSON.parse(fs.readFileSync('data/latest-report.json','utf8')).priceChanged))")
+          if [ "$CHANGED" != "true" ]; then
+            echo "no price change; skipping commit"; echo "committed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/prices.json data/previous.json || true
-          git diff --staged --quiet || git commit -m "data: nightly scrape $(date -u +%F)"
+          git add data/prices.json data/previous.json
+          git diff --staged --quiet || git commit -m "data: price change detected $(date -u +%F)"
           git push
+          echo "committed=true" >> "$GITHUB_OUTPUT"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

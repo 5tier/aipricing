@@ -14,10 +14,17 @@ dist/index.html       the site
         ↓  npm run check
         gate: refuse to deploy a thin or broken dataset; diff against previous.json
         ↓
-GitHub Pages          + an issue opened whenever a price moves
+GitHub Pages          dist/index.html + dist/prices.json (raw data ships with the site)
+                      + an issue opened whenever a price moves
 ```
 
 `.github/workflows/nightly.yml` runs it at 02:00 UTC daily, on push to `main`, and on demand.
+
+**Raw data is published, not just summarised.** Every deploy ships `dist/prices.json` with all rows,
+their source URLs, matched raw text and fetch strategy, so any figure on the page can be checked
+programmatically. The repo snapshot under `data/` is committed only on nights when a price actually
+moved — an unchanged night would add a blob and no information, and a history of identical nightly
+commits stops being a change history.
 
 ## Design decisions
 

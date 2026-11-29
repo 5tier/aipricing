@@ -177,11 +177,27 @@ membership and Alibaba's Token Plan personal tiers live behind logged-in console
 </main>
 <footer>
 Built nightly from <code>data/prices.json</code>. Each row links to the page it was scraped from.
-Source: <a href="https://github.com/" rel="noopener">github.com/…/aipricing</a>
+Source and per-run diffs: <a href="https://github.com/5tier/aipricing" rel="noopener">5tier/aipricing</a> ·
+Raw data: <a href="prices.json">prices.json</a>
 </footer>
 </body>
 </html>`;
 
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 await writeFile(new URL('../dist/index.html', import.meta.url), html);
+
+// Ship the raw dataset alongside the page. Without this the site is prose with no evidence:
+// a reader cannot check a number, and a lost repo would mean lost history. Keeping it here also
+// means the nightly snapshot exists in the deployed artifact, not only in git.
+const dataset = {
+  updatedAt: data.fetchedAt,
+  workloadAssumption: WORKLOAD,
+  note: 'USD and CNY ladders are separate products; never converted between.',
+  sources: data.sources,
+  rows: data.rows,
+};
+await writeFile(new URL('../dist/prices.json', import.meta.url), JSON.stringify(dataset, null, 2));
+
+// Stable link target for the footer and for anyone wanting to verify a figure programmatically.
 console.log(`dist/index.html written (${(html.length / 1024).toFixed(1)} KB)`);
+console.log(`dist/prices.json written (${data.rows.length} rows)`);
