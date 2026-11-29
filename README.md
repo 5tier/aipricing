@@ -95,10 +95,15 @@ node -e "import('./src/providers/name.mjs').then(m=>console.log(m.scrape()))"
 
 ### Third-party rendering dependency
 
-Kimi and MiMo need `r.jina.ai` because they are client-rendered SPAs. That service rate-limits us and
-can fail; when it does those two vendors vanish from the page and the issue bot reports it. It is not
-a correctness risk — a failed render yields no rows, and no rows fails the gate — but it is an
-availability risk worth knowing about.
+Kimi and MiMo need `r.jina.ai` because they are client-rendered SPAs. That service rate-limits us:
+the very first CI run got HTTP 401 from both while an identical request seconds later returned 200.
+So `get()` retries transient statuses (401/403/408/429/5xx) with exponential backoff and skips
+retries on 404, where a repeat attempt cannot help.
+
+If jina still refuses after three attempts, those two vendors disappear from the page and the issue
+bot reports it. That is an availability risk, not a correctness risk — a failed render produces no
+rows, and no rows fails the deploy gate. The failure mode is a missing vendor plus an issue, never a
+stale price left published overnight.
 
 ## Known limitations
 
