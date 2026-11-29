@@ -1,4 +1,5 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { deriveGlm, WORKLOAD } from '../src/derive.mjs';
 
 const data = JSON.parse(await readFile(new URL('../data/prices.json', import.meta.url), 'utf8'));
 
@@ -107,6 +108,50 @@ Prices we could not verify on a vendor page are omitted rather than estimated.</
 ${statusBanner}
 
 ${vendors.join('\n')}
+
+<h2>What your money buys</h2>
+<p class="quota">Only vendors that publish both sides of the equation appear here — how their quota is
+consumed, and what the same tokens cost on their own API. Everything else is listed as not
+comparable rather than given a made-up figure.</p>
+${(() => {
+  const rows = deriveGlm();
+  const fmt = (n, d = 1) => n.toLocaleString('en-US', { maximumFractionDigits: d });
+  return `
+  <table class="plans">
+    <thead><tr>
+      <th scope="col">Plan · model</th><th scope="col">Tasks / week</th>
+      <th scope="col">Tasks per 5 h</th><th scope="col">API-equivalent value</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map((r) => `
+        <tr>
+          <th scope="row">${esc(r.plan)} · ${esc(r.model)}</th>
+          <td class="price">~${fmt(r.tasksWeekly)}</td>
+          <td class="cap">~${fmt(r.tasksPerFiveHours)}</td>
+          <td class="price">~$${fmt(r.monthlyApiEquivalent, 0)}/mo<span class="offpeak">${esc(r.work)}</span></td>
+        </tr>`).join('')}
+    </tbody>
+  </table>
+  <p class="quota"><strong>Read the cap column, not just the total.</strong> GLM Pro's weekly pool can
+  hold roughly four times its sticker price in compute, but the rolling 5-hour ceiling decides whether
+  you can actually consume it in a working day.</p>
+  <p class="quota"><strong>Assumption behind every number:</strong> one task =
+  ${WORKLOAD.input.toLocaleString()} input + ${WORKLOAD.cached.toLocaleString()} cached +
+  ${WORKLOAD.output.toLocaleString()} output tokens. Model choice swings the result by ~8x, which is
+  why no single "cost per token" column appears anywhere on this page.</p>
+
+  <h3>Not comparable</h3>
+  <table class="plans">
+    <thead><tr><th scope="col">Vendor</th><th scope="col">Why usage cannot be normalised</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">GitHub Copilot</th><td class="quota">Credits are dollar-denominated ($15/$70/$200 total) so they compare in money, but the per-model multipliers needed to convert them to tokens are not published on any reachable page.</td></tr>
+      <tr><th scope="row">Kimi membership</th><td class="quota">Publishes only relative allowances ("1x / 2x / 5x / 10x agent credits"). No absolute quantity exists publicly, so no conversion is possible.</td></tr>
+      <tr><th scope="row">Xiaomi MiMo</th><td class="quota">Advertises "49.2B–984B Credits" with no published definition of a credit. Comparable to itself only (Max = 20x Lite).</td></tr>
+      <tr><th scope="row">Qwen Coding Plan</th><td class="quota">Quota is request counts (6,000 per 5 h), a workload unit rather than tokens or money; a trivial prompt and a 200-step agent run bill identically.</td></tr>
+      <tr><th scope="row">Anthropic Claude</th><td class="quota">Usage limits described qualitatively ("5x Pro usage"); no token or credit figures published for consumer plans.</td></tr>
+    </tbody>
+  </table>
+`})()}
 
 <h2>Pay-as-you-go APIs (no subscription)</h2>
 ${api.length ? api.map((r) => `

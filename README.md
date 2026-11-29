@@ -66,7 +66,7 @@ A dead scraper is treated as exactly as serious as a changed price.
 | GLM Coding Plan | ✅ scraped | plain Markdown docs tables, USD + CNY |
 | Qwen Coding Plan | ✅ scraped | Alibaba Cloud docs, USD + CNY |
 | DeepSeek | ✅ scraped (API only) | Docusaurus docs; no consumer plan exists |
-| OpenAI ChatGPT | ❌ omitted | client-rendered by currency; nothing to verify |
+| OpenAI ChatGPT | ❌ omitted | ships `prices.*` tokens, values resolved at runtime — see `docs/openai-scraping-attempt.md` |
 | Qwen Token Plan (personal) | ❌ omitted | console-gated |
 | Zhipu consumer membership | ❌ omitted | JS-gated, no public page |
 
@@ -104,6 +104,22 @@ If jina still refuses after three attempts, those two vendors disappear from the
 bot reports it. That is an availability risk, not a correctness risk — a failed render produces no
 rows, and no rows fails the deploy gate. The failure mode is a missing vendor plus an issue, never a
 stale price left published overnight.
+
+## Comparing by usage
+
+`src/derive.mjs` computes "what your money buys" for vendors publishing both sides of the equation:
+how quota is consumed, and what the same tokens cost on their own API. Today that is GLM only — its
+docs give credit coefficients per model *and* API prices, so `credits ÷ credits-per-task × $-per-task`
+is fully auditable and the working is printed beside every figure.
+
+Everything else is listed under "Not comparable" with the specific reason: Copilot credits are dollars
+but per-model multipliers aren't published anywhere reachable; Kimi publishes only relative multiples;
+MiMo never defines a credit; Qwen bills request counts rather than tokens; Anthropic describes limits
+qualitatively.
+
+**The workload mix in `WORKLOAD` is our assumption, not a vendor fact.** It is rendered next to the
+results because changing it moves answers by an order of magnitude — model choice alone swings GLM's
+result ~8x. That variance is why there is no single "cost per token" column anywhere on the site.
 
 ## Known limitations
 
