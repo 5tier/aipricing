@@ -76,7 +76,9 @@ jobs:
           fi
           for i in 1 2 3 4; do
             sleep $((i * 15))
-            LIVE=$(curl -s -m 20 "$SITE?check=$i" | grep -oE 'Updated <b>[^<]*' | sed 's/Updated <b>//' || true)
+            # -L is required: github.io 301-redirects to the custom domain, and without following it
+            # this greps a 162-byte redirect body, finds nothing, and reports a false deploy failure.
+            LIVE=$(curl -sL -m 20 "$SITE?check=$i" | grep -oE 'Updated <b>[^<]*' | sed 's/Updated <b>//' || true)
             echo "attempt $i: live stamp = '${LIVE:-none}' expected '$STAMP'"
             [ "$LIVE" = "$STAMP" ] && { echo "site reflects this build"; exit 0; }
           done
