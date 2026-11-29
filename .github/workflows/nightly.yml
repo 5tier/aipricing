@@ -58,6 +58,7 @@ jobs:
       # deployment is created from the already-uploaded artifact, which survives the failed attempt.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
 
       # Safety net for the artifact-API flake above. Workflow-type Pages exposes no deployments or
@@ -66,13 +67,29 @@ jobs:
       # newer one. If the live page still shows an older stamp after retries, fail loudly rather than
       # reporting a green run whose output nobody ever sees.
       - name: Verify this build is live
+        # Must run even when deploy-pages failed -- that is precisely when verification matters.
+        # Without always(), a deploy failure skips this step, so the safety net only ever executes
+        # on nights that needed nothing checked.
+        if: always() && !cancelled()
         env:
           OUTCOME: ${{ steps.deployment.outcome }}
           SITE: https://5tier.github.io/aipricing/
           STAMP: ${{ steps.stamp.outputs.stamp }}
         run: |
           if [ "$OUTCOME" != "success" ]; then
-            echo "::warning::deploy-pages reported $OUTCOME; verifying the site directly"
+            echo "::warning::deploy-pages reported $OUTCOME; re-running this workflow once to retry it"
+            # The artifact-API error is transient and a fresh run re-uploads and redeploys cleanly,
+            # which is the only retry available: workflow-type Pages has no deployments endpoint to
+            # poke, and Actions offers no job-level retry. Guard against loops by requiring that no
+            # other run is already in progress.
+            RUNNING=$(gh api "repos/${REPO}/actions/runs?status=in_progress&per_page=20" \
+              --jq '[.workflow_runs[] | select(.display_title != "Re-run after deploy flake")] | length' 2>/dev/null || echo 0)
+            if [ "$RUNNING" = "0" ]; then
+              gh workflow run nightly.yml --ref main 2>/dev/null \
+                && echo "requested a re-run; this run will still fail so the flake stays visible"
+            else
+              echo "another run is in progress; not queueing another"
+            fi
           fi
           for i in 1 2 3 4; do
             sleep $((i * 15))
