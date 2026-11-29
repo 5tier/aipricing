@@ -15,7 +15,12 @@ export async function get(url, { strategy = 'direct', timeoutMs = 45_000 } = {})
       signal: ac.signal,
       redirect: 'follow',
     });
-    if (!res.ok) return { ok: false, status: res.status, body: '', strategy };
+    if (!res.ok) {
+      const detail = res.status === 401 || res.status === 403
+        ? ` (body: ${(await res.text()).slice(0, 160).replace(/\s+/g, ' ')})`
+        : '';
+      return { ok: false, status: res.status, body: '', strategy, error: `HTTP ${res.status}${detail}` };
+    }
     return { ok: true, status: res.status, body: await res.text(), strategy };
   } catch (err) {
     return { ok: false, status: 0, body: '', strategy, error: err.name === 'AbortError' ? 'timeout' : String(err) };
