@@ -68,6 +68,11 @@ function stampBanner(d) {
   </p>`;
 }
 
+// Explicit map, not a ternary: when Copilot was added, the old `vendor === 'glm' ? 'GLM' : 'MiMo'`
+// would have labelled its rows "MiMo" silently. Unknown vendors now fall back to their raw id, which
+// is visibly wrong instead of plausibly wrong.
+const VENDOR_LABEL = { glm: 'GLM', mimo: 'MiMo', copilot: 'Copilot' };
+
 const vendors = [];
 const seen = new Set();
 for (const r of [...subs].sort((a, b) => a.tier - b.tier)) {
@@ -145,6 +150,48 @@ ${statusBanner}
 
 ${vendors.join('\n')}
 
+<h2>Copilot Max vs Claude Max</h2>
+<p class="quota">Both cost $100. GitHub publishes enough to measure its plan exactly; Anthropic does not,
+so the right-hand column is a floor rather than a total.</p>
+${(() => {
+  const rows = buildComparison();
+  const cMax = rows.find((r) => r.vendor === 'copilot' && r.plan === 'Max');
+  const opus = { name: 'Claude Opus 5.5', in: 4, cached: 0.20, out: 20 };
+  const fable = { name: 'Claude Fable 5.2', in: 8, cached: 0.20, out: 40 };
+  const W = WORKLOAD, C = { input: 5_000_000, cached: 0, output: 150_000 };
+  const taskUsd = (m, w) => (w.input / 1e6) * m.in + (w.cached / 1e6) * m.cached + (w.output / 1e6) * m.out;
+  const copilotUsd = cMax.quotaValueUsd;   // 20,000 credits x $0.01
+  const claudeUsd = 100;                    // published API-credit pot only
+  const cell = (m) => `${Math.round(copilotUsd / taskUsd(m, W))} warm · ${Math.round(copilotUsd / taskUsd(m, C))} cold`;
+  const cellC = (m) => `${Math.round(claudeUsd / taskUsd(m, W))} warm · ${Math.round(claudeUsd / taskUsd(m, C))} cold`;
+  return `
+  <table class="plans">
+    <thead><tr>
+      <th scope="col">Same $100, running Claude models</th>
+      <th scope="col">Copilot Max</th><th scope="col">Claude Max</th>
+    </tr></thead>
+    <tbody>
+      <tr><th scope="row">Model spend included<span class="offpeak">at that vendor&#39;s own per-token rates</span></th>
+          <td class="price">$${copilotUsd}</td><td class="price">$${claudeUsd}<span class="offpeak">API credits only</span></td></tr>
+      <tr><th scope="row">${esc(opus.name)}</th><td>${cell(opus)}</td><td>${cellC(opus)}</td></tr>
+      <tr><th scope="row">${esc(fable.name)}<span class="offpeak">Anthropic&#39;s top model</span></th><td>${cell(fable)}</td><td>${cellC(fable)}</td></tr>
+      <tr><th scope="row">Rolling time cap</th><td class="quota">None — credits pool monthly and reset on the 1st at 00:00 UTC</td>
+          <td class="quota">Five-hour session window plus a weekly cap</td></tr>
+      <tr><th scope="row">Plan usage beyond this</th>
+          <td class="quota">Nothing further; $200 of credits is the whole allowance, then you buy more</td>
+          <td class="quota">Also &quot;5x Pro usage every 5 hours and every week&quot; for Claude Code and chat — <strong>unquantified by Anthropic</strong>, so it cannot be added here</td></tr>
+    </tbody>
+  </table>
+  <p class="quota"><strong>What this says.</strong> On measurable model spend alone, Copilot Max includes
+  twice what Claude Max&#39;s API credits do, and carries no time-window cap — which matters more than the
+  total if your work arrives in bursts. Claude Max&#39;s real advantage is the unmeasured half: five times
+  Pro usage inside Claude Code, including Fable up to half its weekly limit. Anyone quoting a single
+  &quot;tasks per month&quot; figure for Claude Max is guessing.</p>
+  <p class="quota"><strong>Why the columns are not comparable totals.</strong> Copilot&#39;s $200 covers every
+  model it hosts through one metered pool. Claude Max&#39;s $100 is explicitly &quot;to build on the Claude
+  Platform&quot; — a developer credit separate from the subscription&#39;s own usage allowance.</p>
+`})()}
+
 <h2>Side by side by usage</h2>
 <p class="quota">One shared axis: what each plan&#39;s included quota is worth at that vendor&#39;s own
 pay-as-you-go API rate. A plan appears only if its vendor publishes <em>both</em> how quota is consumed
@@ -161,7 +208,7 @@ ${(() => {
     <tbody>
       ${rows.map((r) => `
         <tr>
-          <th scope="row">${esc(r.vendor === 'glm' ? 'GLM' : 'MiMo')} ${esc(r.plan)}<span class="offpeak">${esc(r.apiModel)}</span></th>
+          <th scope="row">${esc(VENDOR_LABEL[r.vendor] ?? r.vendor)} ${esc(r.plan)}<span class="offpeak">${esc(r.apiModel)}</span></th>
           <td>$${r.priceUsd}/mo</td>
           <td>${n(r.tasksMonthly)}</td>
           <td>~$${n(r.quotaValueUsd)}/mo</td>

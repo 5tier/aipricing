@@ -26,6 +26,20 @@ export const API_PRICES = {
       { name: 'GLM-5.3-Flash', input: 0.15, cached: 0.03, output: 0.50 },
     ],
   },
+  // GitHub publishes both halves: 1 AI credit = $0.01 USD, and per-model token prices. That makes
+  // Copilot fully comparable after all -- my earlier "not comparable" call was wrong, based on the
+  // marketing page, which indeed omits multipliers. The docs page has them.
+  copilot: {
+    source: 'https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing',
+    creditUsd: 0.01,
+    models: [
+      { name: 'Claude Fable 5.2', input: 8.00, cached: 0.20, output: 40.00 },
+      { name: 'Claude Opus 5.5', input: 4.00, cached: 0.20, output: 20.00 },
+      { name: 'Claude Sonnet 5.5', input: 2.00, cached: 0.10, output: 10.00 },
+      { name: 'Claude Haiku 5.5', input: 0.10, cached: 0.01, output: 0.50 },
+      { name: 'GPT-5.3-Codex', input: 1.75, cached: 0.175, output: 14.00 },
+    ],
+  },
   mimo: {
     source: 'https://mimo.mi.com/docs/en-US/price/pay-as-you-go',
     models: [
@@ -41,6 +55,20 @@ export const CREDIT_RATES = {
   glm: {
     'GLM-5.3': { input: 6.9, cached: 1.7, output: 24 },
     'GLM-5.3-Flash': { input: 1.15, cached: 0.28, output: 4 },
+  },
+  // GitHub publishes both halves: 1 AI credit = $0.01 USD, and per-model token prices. That makes
+  // Copilot fully comparable after all -- my earlier "not comparable" call was wrong, based on the
+  // marketing page, which indeed omits multipliers. The docs page has them.
+  copilot: {
+    source: 'https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing',
+    creditUsd: 0.01,
+    models: [
+      { name: 'Claude Fable 5.2', input: 8.00, cached: 0.20, output: 40.00 },
+      { name: 'Claude Opus 5.5', input: 4.00, cached: 0.20, output: 20.00 },
+      { name: 'Claude Sonnet 5.5', input: 2.00, cached: 0.10, output: 10.00 },
+      { name: 'Claude Haiku 5.5', input: 0.10, cached: 0.01, output: 0.50 },
+      { name: 'GPT-5.3-Codex', input: 1.75, cached: 0.175, output: 14.00 },
+    ],
   },
   mimo: {
     // Verified against the vendor's own worked example: 10M cache-miss tokens x 300 = 3,000M credits.

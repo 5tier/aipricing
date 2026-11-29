@@ -43,13 +43,42 @@ export const CONVERTIBLE_PLANS = [
   { vendor: 'mimo', model: 'mimo-v2.6-pro', plan: 'Standard', priceUsd: 16, monthlyCredits: 11e9, fiveHourCredits: null },
   { vendor: 'mimo', model: 'mimo-v2.6-pro', plan: 'Pro', priceUsd: 50, monthlyCredits: 38e9, fiveHourCredits: null },
   { vendor: 'mimo', model: 'mimo-v2.6-pro', plan: 'Max', priceUsd: 100, monthlyCredits: 82e9, fiveHourCredits: null },
+
+  // Copilot quota needs no conversion table: GitHub states 1 AI credit = $0.01 USD, so included
+  // credits convert straight to dollars of model spend. Base + flex allotments are published per plan.
+  { vendor: 'copilot', model: 'Claude Opus 5.5', plan: 'Pro', priceUsd: 10, totalCredits: 1_500, fiveHourCredits: null },
+  { vendor: 'copilot', model: 'Claude Opus 5.5', plan: 'Pro+', priceUsd: 39, totalCredits: 7_000, fiveHourCredits: null },
+  { vendor: 'copilot', model: 'Claude Opus 5.5', plan: 'Max', priceUsd: 100, totalCredits: 20_000, fiveHourCredits: null },
 ];
 
 export function compare() {
   return CONVERTIBLE_PLANS.map((p) => {
-    const rate = CREDIT_RATES[p.vendor]?.[p.model];
     const price = API_PRICES[p.vendor]?.models.find((m) => m.name === p.model);
-    if (!rate || !price) return null; // vendor stopped publishing one half; drop the row
+    if (!price) return null;
+
+    // Two quota systems reach the same place by different routes: vendors that meter in credits need
+    // a published credit-to-token rate; Copilot meters in credits that are already worth $0.01 each,
+    // so its quota converts to dollars directly and needs no token rate at all.
+    if (p.totalCredits) {
+      const usd = p.totalCredits * API_PRICES.copilot.creditUsd;
+      const mk = (w) => usd / usdPerTask(price, w);
+      const bounds = Object.entries(WORKLOAD_BOUNDS).map(([k, { w }]) => ({
+        key: k, value: usd, leverage: usd / p.priceUsd, tasks: mk(w),
+      }));
+      return {
+        ...p,
+        tasksMonthly: mk(WORKLOAD),
+        tasksPerFiveHour: null,
+        quotaValueUsd: usd,
+        bounds,
+        leverage: usd / p.priceUsd,
+        work: `${p.totalCredits.toLocaleString()} credits × $${API_PRICES.copilot.creditUsd} = $${usd}`,
+        sourceUrl: API_PRICES.copilot.source,
+      };
+    }
+
+    const rate = CREDIT_RATES[p.vendor]?.[p.model];
+    if (!rate) return null;
 
     const cTask = creditsPerTask(p.vendor, rate);
     const cost = usdPerTask(price);
@@ -79,8 +108,7 @@ export function compare() {
 
 // Plans that cannot be placed on this axis, each with the specific missing fact.
 export const NOT_COMPARABLE = [
-  { vendor: 'GitHub Copilot', reason: 'Credits are dollar-denominated ($15/$70/$200 total), so they compare in money, but the per-model multipliers needed to turn them into tokens are not published on any reachable page.' },
   { vendor: 'Kimi membership', reason: 'API prices are public (kimi-k3.1-pro $2/$10 per MTok), but membership quota is published only as relative multiples ("1x/2x/5x/10x agent credits") with no absolute quantity to convert.' },
   { vendor: 'Qwen Coding Plan', reason: 'Quota is request counts (6,000 per 5 h), not tokens or credits; a one-line prompt and a 200-step agent run bill identically, so no token equivalent exists.' },
-  { vendor: 'Anthropic Claude', reason: 'API prices are public (Opus $8/$40 per MTok), but consumer plan limits are described qualitatively ("5x Pro usage") with no token or credit figure to convert.' },
+  { vendor: 'Anthropic Claude', reason: 'API prices are public (Opus 5.5 $4/$20 per MTok) and Max includes $100/mo of API credits, but the plan usage quota itself is stated only as "5x Pro usage every 5 hours and every week" — no token or credit figure exists to convert. Max can be bounded from its API-credit side-benefit, not measured.' },
 ];
