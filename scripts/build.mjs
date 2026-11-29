@@ -1,5 +1,5 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { deriveGlm, WORKLOAD } from '../src/derive.mjs';
+import { compare as buildComparison, NOT_COMPARABLE, WORKLOAD, WORKLOAD_BOUNDS } from '../src/value.mjs';
 
 const data = JSON.parse(await readFile(new URL('../data/prices.json', import.meta.url), 'utf8'));
 
@@ -145,49 +145,56 @@ ${statusBanner}
 
 ${vendors.join('\n')}
 
-<h2>What your money buys</h2>
-<p class="quota">Only vendors that publish both sides of the equation appear here — how their quota is
-consumed, and what the same tokens cost on their own API. Everything else is listed as not
-comparable rather than given a made-up figure.</p>
+<h2>Side by side by usage</h2>
+<p class="quota">One shared axis: what each plan&#39;s included quota is worth at that vendor&#39;s own
+pay-as-you-go API rate. A plan appears only if its vendor publishes <em>both</em> how quota is consumed
+and what tokens cost; everything else sits in the table underneath, with the specific missing fact.</p>
 ${(() => {
-  const rows = deriveGlm();
-  const fmt = (n, d = 1) => n.toLocaleString('en-US', { maximumFractionDigits: d });
+  const rows = buildComparison().sort((a, b) => b.bounds[0].leverage - a.bounds[0].leverage);
+  const n = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d });
   return `
   <table class="plans">
     <thead><tr>
-      <th scope="col">Plan · model</th><th scope="col">Tasks / week</th>
-      <th scope="col">Tasks per 5 h</th><th scope="col">API-equivalent value</th>
+      <th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Tasks / month</th>
+      <th scope="col">API-equivalent value</th><th scope="col">Leverage</th>
     </tr></thead>
     <tbody>
       ${rows.map((r) => `
         <tr>
-          <th scope="row">${esc(r.plan)} · ${esc(r.model)}</th>
-          <td class="price">~${fmt(r.tasksWeekly)}</td>
-          <td class="cap">~${fmt(r.tasksPerFiveHours)}</td>
-          <td class="price">~$${fmt(r.monthlyApiEquivalent, 0)}/mo<span class="offpeak">${esc(r.work)}</span></td>
+          <th scope="row">${esc(r.vendor === 'glm' ? 'GLM' : 'MiMo')} ${esc(r.plan)}<span class="offpeak">${esc(r.apiModel)}</span></th>
+          <td>$${r.priceUsd}/mo</td>
+          <td>${n(r.tasksMonthly)}</td>
+          <td>~$${n(r.quotaValueUsd)}/mo</td>
+          <td class="price">×${r.bounds[0].leverage.toFixed(1)}<span class="offpeak">cold ×${r.bounds[1].leverage.toFixed(1)}</span></td>
         </tr>`).join('')}
     </tbody>
   </table>
-  <p class="quota"><strong>Read the cap column, not just the total.</strong> GLM Pro's weekly pool can
-  hold roughly four times its sticker price in compute, but the rolling 5-hour ceiling decides whether
-  you can actually consume it in a working day.</p>
-  <p class="quota"><strong>Assumption behind every number:</strong> one task =
-  ${WORKLOAD.input.toLocaleString()} input + ${WORKLOAD.cached.toLocaleString()} cached +
-  ${WORKLOAD.output.toLocaleString()} output tokens. Model choice swings the result by ~8x, which is
-  why no single "cost per token" column appears anywhere on this page.</p>
-
-  <h3>Not comparable</h3>
-  <table class="plans">
-    <thead><tr><th scope="col">Vendor</th><th scope="col">Why usage cannot be normalised</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">GitHub Copilot</th><td class="quota">Credits are dollar-denominated ($15/$70/$200 total) so they compare in money, but the per-model multipliers needed to convert them to tokens are not published on any reachable page.</td></tr>
-      <tr><th scope="row">Kimi membership</th><td class="quota">Publishes only relative allowances ("1x / 2x / 5x / 10x agent credits"). No absolute quantity exists publicly, so no conversion is possible.</td></tr>
-      <tr><th scope="row">Xiaomi MiMo</th><td class="quota">Advertises "49.2B–984B Credits" with no published definition of a credit. Comparable to itself only (Max = 20x Lite).</td></tr>
-      <tr><th scope="row">Qwen Coding Plan</th><td class="quota">Quota is request counts (6,000 per 5 h), a workload unit rather than tokens or money; a trivial prompt and a 200-step agent run bill identically.</td></tr>
-      <tr><th scope="row">Anthropic Claude</th><td class="quota">Usage limits described qualitatively ("5x Pro usage"); no token or credit figures published for consumer plans.</td></tr>
-    </tbody>
-  </table>
+  <p class="quota"><strong>Leverage is the column to read.</strong> Absolute dollar values move up to
+  10x depending on how much of your input hits the prompt cache, but because credit discounts track API
+  cache discounts almost exactly, the ratio barely shifts between warm and cold workloads — under 1.1x
+  across every row here. So &quot;GLM Pro gives ~6x its price in compute&quot; holds whatever your cache
+  behaviour; &quot;worth $309&quot; does not.</p>
+  <p class="quota"><strong>The gap between vendors is the finding.</strong> GLM plans carry roughly
+  four to seven times their sticker price in included compute — a genuine subsidy. MiMo plans sit at
+  1.0–1.2x, essentially list price. Same unit, same arithmetic, very different deals.</p>
+  <p class="quota"><strong>Caps still decide whether you can reach it.</strong> GLM Pro&#39;s nominal
+  ~150 tasks/month is bounded by a rolling 2,000–28,000 credit ceiling every five hours; MiMo publishes
+  no time-window cap at all. A monthly total you cannot spend inside a working day is not capacity.</p>
+  <p class="quota"><strong>Assumption:</strong> one task = ${WORKLOAD.input.toLocaleString()} input +
+  ${WORKLOAD.cached.toLocaleString()} cached + ${WORKLOAD.output.toLocaleString()} output tokens
+  (&quot;warm&quot;); cold uses ${WORKLOAD_BOUNDS.cold.w.input.toLocaleString()} input with no cache.
+  Derivation: ${esc(rows[0].work)} — sources at
+  <a href="${esc(rows[0].sourceUrl)}" rel="noopener">docs.z.ai</a> and
+  <a href="https://mimo.mi.com/docs/en-US/price/pay-as-you-go" rel="noopener">mimo.mi.com</a>.</p>
 `})()}
+
+<h3>Not comparable</h3>
+<table class="plans">
+  <thead><tr><th scope="col">Vendor</th><th scope="col">Why usage cannot be placed on this axis</th></tr></thead>
+  <tbody>
+    ${NOT_COMPARABLE.map((v) => `<tr><th scope="row">${esc(v.vendor)}</th><td class="quota">${esc(v.reason)}</td></tr>`).join('')}
+  </tbody>
+</table>
 
 <h2>Pay-as-you-go APIs (no subscription)</h2>
 ${api.length ? api.map((r) => `
