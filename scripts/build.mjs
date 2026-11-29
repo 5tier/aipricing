@@ -45,6 +45,29 @@ function card(vendor, tier, product, rows) {
     </section>`;
 }
 
+// Relative age is computed at build time, not in the browser: the whole point is that this page
+// ships zero JavaScript, and an age rendered by a script would need JS to update anyway.
+function humanAge(iso) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+  const days = Math.round(hrs / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+function stampBanner(d) {
+  const ok = d.sources.filter((s) => s.ok).length;
+  const when = esc(d.fetchedAt.replace('T', ' ').slice(0, 16));
+  return `
+  <p class="stamp">
+    <span>Updated <b>${when} UTC</b> <span class="age">· ${esc(humanAge(d.fetchedAt))}</span></span>
+    <span class="sep" aria-hidden="true">&nbsp;·&nbsp;</span>
+    <span class="count">${d.rows.length} verified price points from ${ok}/${d.sources.length} sources</span>
+  </p>`;
+}
+
 const vendors = [];
 const seen = new Set();
 for (const r of [...subs].sort((a, b) => a.tier - b.tier)) {
@@ -68,19 +91,30 @@ const html = `<!doctype html>
 <title>AI subscription prices · ${esc(data.fetchedAt.slice(0, 10))}</title>
 <meta name="description" content="Verified monthly prices for AI coding subscriptions, refreshed nightly from vendor pricing pages.">
 <style>
-:root{--bg:#fff;--fg:#18181b;--mut:#6b7280;--line:#e4e4e7;--accent:#b45309;--warn-bg:#fffbeb;--warn-fg:#92400e}
+:root{--bg:#fff;--fg:#18181b;--mut:#5f6672;--line:#e4e4e7;--accent:#a04a08;--warn-bg:#fffbeb;--warn-fg:#92400e}
 @media(prefers-color-scheme:dark){:root{--bg:#0f0f11;--fg:#e8e8ea;--mut:#9a9aa3;--line:#2a2a2f;--accent:#f59e0b;--warn-bg:#2a2109;--warn-fg:#fbbf24}}
 *{box-sizing:border-box}
 body{margin:0;padding:1.25rem;background:var(--bg);color:var(--fg);
   font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   max-width:60rem;margin-inline:auto}
+header{display:block}
 h1{font-size:1.35rem;line-height:1.25;margin:0 0 .35rem;font-weight:650;letter-spacing:-.01em}
 h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);
   margin:2.25rem 0 .75rem;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:.4rem}
 h3{font-size:1.05rem;margin:1.5rem 0 .5rem;font-weight:600}
 .product{color:var(--mut);font-weight:400;font-size:.85rem}
 p.lede{color:var(--mut);margin:0 0 .5rem;max-width:56ch}
-.stamp{color:var(--mut);font-size:.8rem}
+/* The freshness stamp used to be small grey text below the intro, so a cached page looked
+   identical to a fresh one and "did the nightly run?" was unanswerable without devtools. It is now
+   the first thing on the page, boxed, with a relative age — 16:27 UTC means nothing at a glance,
+   "3 hours ago" does. */
+.stamp{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .9rem;margin:0 0 1.1rem;
+  padding:.6rem .85rem;border:1px solid var(--line);border-radius:.45rem;
+  background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:.85rem}
+.stamp b{font-weight:650;font-variant-numeric:tabular-nums}
+.stamp .age{color:var(--accent);font-weight:600}
+.stamp .sep{color:var(--line)}
+.stamp .count{color:var(--mut);font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;margin:0}
 .plans{margin-bottom:.35rem}
 th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:baseline}
@@ -100,11 +134,13 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
 </style>
 </head>
 <body>
-<main>
+<header>
 <h1>AI subscription prices</h1>
 <p class="lede">Every number below was read from the vendor's own pricing page by tonight's scrape job.
 Prices we could not verify on a vendor page are omitted rather than estimated.</p>
-<p class="stamp">Fetched ${esc(data.fetchedAt.replace('T', ' ').slice(0, 16))} UTC · ${data.rows.length} verified price points · ${data.sources.filter((s) => s.ok).length}/${data.sources.length} sources ok</p>
+${stampBanner(data)}
+</header>
+<main>
 ${statusBanner}
 
 ${vendors.join('\n')}
