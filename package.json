@@ -1,0 +1,14 @@
+{
+  "name": "aipricing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nightly-scraped comparison of AI model subscription prices",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "nightly": "npm run fetch && npm run build && npm run check"
+  }
+}

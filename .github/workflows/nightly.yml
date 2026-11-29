@@ -1,0 +1,70 @@
+name: Nightly scrape and deploy
+
+on:
+  schedule:
+    # 02:00 UTC daily. Off-peak for the vendors we hit, and still before a US morning.
+    - cron: '0 2 * * *'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/**', '.github/workflows/nightly.yml']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scrape-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Scrape vendor pricing pages
+        run: node scripts/fetch.mjs
+
+      - name: Build static site
+        run: node scripts/build.mjs
+
+      - name: Verify data is complete enough to publish
+        run: node scripts/check.mjs
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      # Only reached when the build gate passed, so we never commit an unverified snapshot.
+      - name: Commit updated data snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices.json data/previous.json || true
+          git diff --staged --quiet || git commit -m "data: nightly scrape $(date -u +%F)"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Price drift should be impossible to miss: open an issue rather than leaving it in a log.
+      - name: Open an issue if prices moved
+        if: always()
+        run: |
+          node scripts/report-issue.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}

@@ -1,0 +1,142 @@
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+
+const data = JSON.parse(await readFile(new URL('../data/prices.json', import.meta.url), 'utf8'));
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// USD and CNY ladders are never merged or converted; see README. We sort within a currency so a
+// reader comparing "$18 vs $72" is comparing like with like.
+const subs = data.rows.filter((r) => r.kind === 'subscription');
+const api = data.rows.filter((r) => r.kind === 'api');
+
+const TIER_LABELS = {
+  1: 'Tier 1 · Anthropic, OpenAI, GitHub Copilot',
+  2: 'Tier 2 · Kimi',
+  3: 'Tier 3 · Qwen, DeepSeek, Xiaomi, GLM',
+};
+
+function card(vendor, tier, product, rows) {
+  const usd = rows.filter((r) => r.currency === 'USD');
+  const cny = rows.filter((r) => r.currency === 'CNY');
+  const body = [usd, cny]
+    .filter((g) => g.length)
+    .map((group) => `
+      <table class="plans">
+        <thead>
+          <tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Quota / limits</th></tr>
+        </thead>
+        <tbody>
+          ${group.map((r) => `
+            <tr>
+              <th scope="row">${esc(r.plan)}</th>
+              <td class="price">${esc(r.display)}</td>
+              <td class="quota">${esc(r.quota)}${r.offPeak ? `<span class="offpeak">${esc(r.offPeak)}</span>` : ''}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`)
+    .join('');
+
+  return `
+    <section class="vendor" aria-labelledby="v-${esc(rows[0].id.split('.')[0])}">
+      <h3 id="v-${esc(rows[0].id.split('.')[0])}">${esc(vendor)} <span class="product">${esc(product)}</span></h3>
+      ${body}
+      <p class="src"><a href="${esc(rows[0].sourceUrl)}" rel="noopener">${esc(new URL(rows[0].sourceUrl).hostname)}</a></p>
+    </section>`;
+}
+
+const vendors = [];
+const seen = new Set();
+for (const r of [...subs].sort((a, b) => a.tier - b.tier)) {
+  const key = `${r.vendor}|${r.product}`;
+  if (seen.has(key)) continue;
+  seen.add(key);
+  vendors.push(card(r.vendor, r.tier, r.product, subs.filter((x) => x.vendor === r.vendor && x.product === r.product)));
+}
+
+const failed = data.sources.filter((s) => !s.ok || s.failures);
+const statusBanner = failed.length
+  ? `<aside class="warn" role="status"><strong>${failed.length} source(s) did not fully verify</strong>
+     <ul>${failed.map((f) => `<li>${esc(f.vendor)} — ${esc(f.error ?? f.failures.join('; '))}</li>`).join('')}</ul></aside>`
+  : '';
+
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI subscription prices · ${esc(data.fetchedAt.slice(0, 10))}</title>
+<meta name="description" content="Verified monthly prices for AI coding subscriptions, refreshed nightly from vendor pricing pages.">
+<style>
+:root{--bg:#fff;--fg:#18181b;--mut:#6b7280;--line:#e4e4e7;--accent:#b45309;--warn-bg:#fffbeb;--warn-fg:#92400e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f11;--fg:#e8e8ea;--mut:#9a9aa3;--line:#2a2a2f;--accent:#f59e0b;--warn-bg:#2a2109;--warn-fg:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;padding:1.25rem;background:var(--bg);color:var(--fg);
+  font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  max-width:60rem;margin-inline:auto}
+h1{font-size:1.35rem;line-height:1.25;margin:0 0 .35rem;font-weight:650;letter-spacing:-.01em}
+h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);
+  margin:2.25rem 0 .75rem;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:.4rem}
+h3{font-size:1.05rem;margin:1.5rem 0 .5rem;font-weight:600}
+.product{color:var(--mut);font-weight:400;font-size:.85rem}
+p.lede{color:var(--mut);margin:0 0 .5rem;max-width:56ch}
+.stamp{color:var(--mut);font-size:.8rem}
+table{width:100%;border-collapse:collapse;margin:0}
+.plans{margin-bottom:.35rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:baseline}
+thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line)}
+tbody th{font-weight:550;white-space:nowrap}
+.price{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);font-weight:600}
+.quota{color:var(--mut);font-size:.85rem}
+.offpeak{display:block;font-size:.78rem;color:var(--accent);opacity:.85}
+.src{margin:.15rem 0 0;font-size:.75rem}
+.src a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--line)}
+.warn{background:var(--warn-bg);color:var(--warn-fg);padding:.7rem .9rem;border-radius:.4rem;font-size:.85rem;margin:1rem 0}
+.warn ul{margin:.4rem 0 0;padding-left:1.15rem}
+.note{background:color-mix(in srgb,var(--mut) 8%,transparent);padding:.8rem 1rem;border-radius:.4rem;
+  font-size:.85rem;color:var(--mut);margin:1.25rem 0}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--mut);font-size:.78rem}
+@media(min-width:48rem){body{padding:2.5rem}h1{font-size:1.75rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>AI subscription prices</h1>
+<p class="lede">Every number below was read from the vendor's own pricing page by tonight's scrape job.
+Prices we could not verify on a vendor page are omitted rather than estimated.</p>
+<p class="stamp">Fetched ${esc(data.fetchedAt.replace('T', ' ').slice(0, 16))} UTC · ${data.rows.length} verified price points · ${data.sources.filter((s) => s.ok).length}/${data.sources.length} sources ok</p>
+${statusBanner}
+
+${vendors.join('\n')}
+
+<h2>Pay-as-you-go APIs (no subscription)</h2>
+${api.length ? api.map((r) => `
+  <section class="vendor">
+    <h3>${esc(r.vendor)} <span class="product">${esc(r.product)}</span></h3>
+    <p class="quota">${esc(r.quota)}${r.offPeak ? ` · ${esc(r.offPeak)}` : ''}</p>
+    <p class="src"><a href="${esc(r.sourceUrl)}" rel="noopener">${esc(new URL(r.sourceUrl).hostname)}</a></p>
+  </section>`).join('') : '<p class="quota">No API rows verified tonight.</p>'}
+
+<div class="note">
+<strong>Two things this table deliberately does not do.</strong>
+It does not convert between USD and CNY: several vendors run genuinely different price ladders per
+region, so a converted figure would be a fiction. And it does not treat equal prices as equal deals —
+the quota column is the comparison, because rolling 5-hour and weekly caps, top-uppable credits, and
+off-peak discounts change real cost far more than the sticker price.
+</div>
+
+<h2>Not shown, and why</h2>
+<p class="quota">OpenAI (ChatGPT Go, Plus, Pro, Business) is absent. Its pricing page renders digits in the
+browser based on detected currency, they appear in no served HTML or archived snapshot, and there is no
+public pricing endpoint — so no number for it can be verified automatically. Zhipu's consumer chat
+membership and Alibaba's Token Plan personal tiers live behind logged-in consoles for the same reason.</p>
+</main>
+<footer>
+Built nightly from <code>data/prices.json</code>. Each row links to the page it was scraped from.
+Source: <a href="https://github.com/" rel="noopener">github.com/…/aipricing</a>
+</footer>
+</body>
+</html>`;
+
+await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
+await writeFile(new URL('../dist/index.html', import.meta.url), html);
+console.log(`dist/index.html written (${(html.length / 1024).toFixed(1)} KB)`);
