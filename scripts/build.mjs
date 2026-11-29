@@ -57,12 +57,17 @@ function humanAge(iso) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
+// Exactly the string rendered inside <b>, including the trailing UTC suffix the markup adds. The CI
+// check compares this against the live page character for character, so any difference here makes
+// every deploy verification fail.
+const stampText = (d) => `${d.fetchedAt.replace('T', ' ').slice(0, 16)} UTC`;
+
 function stampBanner(d) {
   const ok = d.sources.filter((s) => s.ok).length;
-  const when = esc(d.fetchedAt.replace('T', ' ').slice(0, 16));
+  const when = esc(stampText(d));
   return `
   <p class="stamp">
-    <span>Updated <b>${when} UTC</b> <span class="age">· ${esc(humanAge(d.fetchedAt))}</span></span>
+    <span>Updated <b>${when}</b> <span class="age">· ${esc(humanAge(d.fetchedAt))}</span></span>
     <span class="sep" aria-hidden="true">&nbsp;·&nbsp;</span>
     <span class="count">${d.rows.length} verified price points from ${ok}/${d.sources.length} sources</span>
   </p>`;
@@ -291,3 +296,8 @@ await writeFile(new URL('../dist/prices.json', import.meta.url), JSON.stringify(
 // Stable link target for the footer and for anyone wanting to verify a figure programmatically.
 console.log(`dist/index.html written (${(html.length / 1024).toFixed(1)} KB)`);
 console.log(`dist/prices.json written (${data.rows.length} rows)`);
+
+// Written for CI: the deploy-verification step compares this against the live page. Reading it from
+// dist/index.html with an inline regex proved fiddly inside YAML shell quoting, and data/prices.json
+// in git is committed only on price drift, so it can lag the build by many nights.
+await writeFile(new URL('../dist/stamp.txt', import.meta.url), stampText(data));

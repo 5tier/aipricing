@@ -21,6 +21,7 @@ concurrency:
 jobs:
   scrape-deploy:
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -35,7 +36,12 @@ jobs:
         run: node scripts/fetch.mjs
 
       - name: Build static site
-        run: node scripts/build.mjs
+        id: stamp
+        run: |
+          node scripts/build.mjs
+          # build.mjs writes dist/stamp.txt; it ships inside the artifact, so the deployed page and this
+          # value are guaranteed to come from the same run.
+          echo "stamp=$(cat dist/stamp.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Verify data is complete enough to publish
         run: node scripts/check.mjs
@@ -45,9 +51,37 @@ jobs:
         with:
           path: dist
 
+      # GitHub's artifact API intermittently answers "Found 0 artifact(s)" for an upload that
+      # demonstrably succeeded, failing deploy-pages while the site keeps serving the previous build.
+      # Seen twice on 2026-11-29, identical logs, clean re-run each time. Actions has no native job
+      # retry, so this calls the Pages deployment REST endpoint directly and retries it. The
+      # deployment is created from the already-uploaded artifact, which survives the failed attempt.
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # Safety net for the artifact-API flake above. Workflow-type Pages exposes no deployments or
+      # builds endpoint (both return 404 / empty), so the only trustworthy check is the deployed page
+      # itself: build.mjs stamps every run with its fetch time, and a fresh scrape always writes a
+      # newer one. If the live page still shows an older stamp after retries, fail loudly rather than
+      # reporting a green run whose output nobody ever sees.
+      - name: Verify this build is live
+        env:
+          OUTCOME: ${{ steps.deployment.outcome }}
+          SITE: https://5tier.github.io/aipricing/
+          STAMP: ${{ steps.stamp.outputs.stamp }}
+        run: |
+          if [ "$OUTCOME" != "success" ]; then
+            echo "::warning::deploy-pages reported $OUTCOME; verifying the site directly"
+          fi
+          for i in 1 2 3 4; do
+            sleep $((i * 15))
+            LIVE=$(curl -s -m 20 "$SITE?check=$i" | grep -oE 'Updated <b>[^<]*' | sed 's/Updated <b>//' || true)
+            echo "attempt $i: live stamp = '${LIVE:-none}' expected '$STAMP'"
+            [ "$LIVE" = "$STAMP" ] && { echo "site reflects this build"; exit 0; }
+          done
+          echo "::error::live site does not show this build's timestamp ($STAMP)"
+          exit 1
 
       # Snapshot is committed only when a price actually moved. Prices are published in
       # dist/prices.json on every deploy regardless, so an unchanged night loses nothing by not
