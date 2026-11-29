@@ -1,6 +1,6 @@
 {
-  "fetchedAt": "2026-11-29T16:06:10.538Z",
-  "finishedAt": "2026-11-29T16:06:17.274Z",
+  "fetchedAt": "2026-11-29T16:10:47.802Z",
+  "finishedAt": "2026-11-29T16:10:50.754Z",
   "rowSource": 27,
   "sources": [
     {
@@ -74,7 +74,7 @@
       "quota": "Limited usage per 5h and per week",
       "offPeak": null,
       "sourceUrl": "https://www.anthropic.com/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.063Z",
+      "fetchedAt": "2026-11-29T16:10:48.280Z",
       "strategy": "direct",
       "raw": "Free Try Claude $0 Free for everyone Try Claude Limited usage every 5 hours and every week * Chat on web, desktop, and mobile Search the web, create files, and "
     },
@@ -91,7 +91,7 @@
       "quota": "limited chat/agent use",
       "offPeak": null,
       "sourceUrl": "https://github.com/features/copilot/plans",
-      "fetchedAt": "2026-11-29T16:06:11.078Z",
+      "fetchedAt": "2026-11-29T16:10:48.160Z",
       "strategy": "direct",
       "raw": "Free For getting started with GitHub Copilot. $ 0 USD Get started Open in VS Code What&#x27;s included: 2,000 completion"
     },
@@ -108,7 +108,7 @@
       "quota": "$15 total AI credits ($10 base + $5 flex)",
       "offPeak": null,
       "sourceUrl": "https://github.com/features/copilot/plans",
-      "fetchedAt": "2026-11-29T16:06:11.078Z",
+      "fetchedAt": "2026-11-29T16:10:48.160Z",
       "strategy": "direct",
       "raw": "Pro For everyday coding with agents in GitHub Copilot. $ 10 USD per user / month Get started Everything in Free and: Acc"
     },
@@ -125,7 +125,7 @@
       "quota": "5h + weekly limits; includes Claude Code",
       "offPeak": null,
       "sourceUrl": "https://www.anthropic.com/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.063Z",
+      "fetchedAt": "2026-11-29T16:10:48.280Z",
       "strategy": "direct",
       "raw": "Pro For everyday work $17 Per month with annual subscription discount ( $200 billed up front). $20 if billed monthly. Try Claude Everything in Free, plus: More "
     },
@@ -142,7 +142,7 @@
       "quota": "More usage than Pro",
       "offPeak": null,
       "sourceUrl": "https://www.anthropic.com/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.063Z",
+      "fetchedAt": "2026-11-29T16:10:48.280Z",
       "strategy": "direct",
       "raw": "Standard seat All Claude features, plus more usage than Pro* $20 Per seat / month if billed annually. $25 if billed monthly. Premium seat 5x more usage than sta"
     },
@@ -159,7 +159,7 @@
       "quota": "$70 total ($39 + $31 flex); premium models incl. Opus",
       "offPeak": null,
       "sourceUrl": "https://github.com/features/copilot/plans",
-      "fetchedAt": "2026-11-29T16:06:11.078Z",
+      "fetchedAt": "2026-11-29T16:10:48.160Z",
       "strategy": "direct",
       "raw": "Pro+ For more complex development with premium models. $ 39 USD per user / month Get started Everything in Pro and: Acce"
     },
@@ -176,7 +176,7 @@
       "quota": "5x Pro usage, 5h + weekly; $100/mo API credits",
       "offPeak": null,
       "sourceUrl": "https://www.anthropic.com/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.063Z",
+      "fetchedAt": "2026-11-29T16:10:48.280Z",
       "strategy": "direct",
       "raw": "Max For all-day work $100 Per month Try Claude Everything in Pro, plus: 5x Pro usage every 5 hours and every week* Fable included, up to half your weekly limit "
     },
@@ -193,7 +193,7 @@
       "quota": "$200 total ($100 + $100 flex); ~2.9x Pro+",
       "offPeak": null,
       "sourceUrl": "https://github.com/features/copilot/plans",
-      "fetchedAt": "2026-11-29T16:06:11.078Z",
+      "fetchedAt": "2026-11-29T16:10:48.160Z",
       "strategy": "direct",
       "raw": "Max For sustained, high-volume agent workflows with GitHub Copilot. $ 100 USD per user / month Get started Everything in"
     },
@@ -210,7 +210,7 @@
       "quota": "5x standard seat usage",
       "offPeak": null,
       "sourceUrl": "https://www.anthropic.com/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.063Z",
+      "fetchedAt": "2026-11-29T16:10:48.280Z",
       "strategy": "direct",
       "raw": "Premium seat 5x more usage than standard seats* $100 Per seat / month if billed annually. $125 if billed monthly. Claude Code and Claude Cowork Claude Design, S"
     },
@@ -227,7 +227,7 @@
       "quota": "10x Pro weekly, no 5h limit; $200/mo API credits",
       "offPeak": null,
       "sourceUrl": "https://www.anthropic.com/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.063Z",
+      "fetchedAt": "2026-11-29T16:10:48.280Z",
       "strategy": "direct",
       "raw": "Ultra For your longest tasks $200 Per month Try Claude Everything in Max, plus: No 5-hour limit ‡ 10x Pro usage every week* $200 a month in API credits, up from"
     },
@@ -244,7 +244,7 @@
       "quota": "1x agent credits",
       "offPeak": null,
       "sourceUrl": "https://www.kimi.com/membership/pricing",
-      "fetchedAt": "2026-11-29T16:06:10.904Z",
+      "fetchedAt": "2026-11-29T16:10:48.234Z",
       "strategy": "jina",
       "raw": "Plus Efficiency upgrade $15/ month$19 Billed annually $180 More agent credits 3D Modeling / 3D Web Work with documents, "
     },
@@ -261,7 +261,7 @@
       "quota": "2x agent credits; K3.1 Pro Highspeed",
       "offPeak": null,
       "sourceUrl": "https://www.kimi.com/membership/pricing",
-      "fetchedAt": "2026-11-29T16:06:10.904Z",
+      "fetchedAt": "2026-11-29T16:10:48.234Z",
       "strategy": "jina",
       "raw": "Pro Pro choice $31/ month$39 Billed annually $372 2x agent credits 3D Modeling / 3D Web Work with documents, spreadsheet"
     },
@@ -278,7 +278,7 @@
       "quota": "5x agent credits; 1M context",
       "offPeak": null,
       "sourceUrl": "https://www.kimi.com/membership/pricing",
-      "fetchedAt": "2026-11-29T16:06:10.904Z",
+      "fetchedAt": "2026-11-29T16:10:48.234Z",
       "strategy": "jina",
       "raw": "Max Premium mode $79/ month$99 Billed annually $948 5x agent credits 3D Modeling / 3D Web Work with documents, spreadshe"
     },
@@ -295,7 +295,7 @@
       "quota": "10x agent credits; 1M context",
       "offPeak": null,
       "sourceUrl": "https://www.kimi.com/membership/pricing",
-      "fetchedAt": "2026-11-29T16:06:10.904Z",
+      "fetchedAt": "2026-11-29T16:10:48.234Z",
       "strategy": "jina",
       "raw": "Ultra Ultimate empowerment $159/ month$199 Billed annually $1,908 10x agent credits 3D Modeling / 3D Web Work with docum"
     },
@@ -312,7 +312,7 @@
       "quota": "input (cache miss) $0.15 / $0.66; output $0.6 / $1.98",
       "offPeak": "-50% off-peak",
       "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-      "fetchedAt": "2026-11-29T16:06:11.680Z",
+      "fetchedAt": "2026-11-29T16:10:49.534Z",
       "strategy": "direct",
       "raw": "PRICING (2) 1M INPUT TOKENS (CACHE HIT) OFF-PEAK $0.003 $0.022 PEAK $0.006 $0.044 1M INPUT TOKENS (CACHE MISS) OFF-PEAK $0.15 $0.66 PEAK $0."
     },
@@ -329,7 +329,7 @@
       "quota": "49.2B credits (yearly total); no weekly cap, no 5-hour cap",
       "offPeak": "-20% credits 00:00-08:00 Beijing",
       "sourceUrl": "https://platform.xiaomimimo.com/",
-      "fetchedAt": "2026-11-29T16:06:11.977Z",
+      "fetchedAt": "2026-11-29T16:10:48.359Z",
       "strategy": "jina",
       "raw": "Lite Light Use $5.28/ mo$6 Pay Yearly $8.64 off ![Image 21](blob:http://localhost/a77b20e60dfe6ad93bea374312006734) V2.6"
     },
@@ -346,7 +346,7 @@
       "quota": "132B credits = 2.7x Lite; no weekly cap, no 5-hour cap",
       "offPeak": "-20% credits 00:00-08:00 Beijing",
       "sourceUrl": "https://platform.xiaomimimo.com/",
-      "fetchedAt": "2026-11-29T16:06:11.977Z",
+      "fetchedAt": "2026-11-29T16:10:48.359Z",
       "strategy": "jina",
       "raw": "Standard Daily Work $14.08/ mo$16 Pay Yearly $23.04 off ![Image 15](blob:http://localhost/a77b20e60dfe6ad93bea3743120067"
     },
@@ -363,7 +363,7 @@
       "quota": "2,000 credits / 5h · 10,000 / week",
       "offPeak": "-50% off-peak (outside weekday peak window)",
       "sourceUrl": "https://docs.z.ai/devpack/transition.md",
-      "fetchedAt": "2026-11-29T16:06:10.762Z",
+      "fetchedAt": "2026-11-29T16:10:48.136Z",
       "strategy": "direct",
       "raw": "% off (example based on current pricing) | | :- | :- | :- | | Lite | \\$18 | \\$9 | | Pro | \\$72 | \\$36 | | Max | \\$160 | \\$80 | Quarterly Plan | Plan |"
     },
@@ -380,7 +380,7 @@
       "quota": "2,000 credits / 5h · 10,000 / week",
       "offPeak": "-50% off-peak (outside weekday peak window)",
       "sourceUrl": "https://docs.bigmodel.cn/cn/coding-plan/notice/usage-revision.md",
-      "fetchedAt": "2026-11-29T16:06:10.993Z",
+      "fetchedAt": "2026-11-29T16:10:50.092Z",
       "strategy": "direct",
       "raw": "w)获得。 | 个人套餐 | 包月 | 包季 9 折 | 包年 8 折 | | :- | :- | :- | :- | | Lite | 49 | 44.1 | 39.2 | | Pro | 149 | 134.1 | 119.2 | | Max | 469 | 422.1 | 375.2 | * "
     },
@@ -397,7 +397,7 @@
       "quota": "6,000 requests / 5h · 45,000 / week · 90,000 / month",
       "offPeak": null,
       "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/coding-plan",
-      "fetchedAt": "2026-11-29T16:06:12.587Z",
+      "fetchedAt": "2026-11-29T16:10:49.449Z",
       "strategy": "direct",
       "raw": "upports image understanding) Models not listed above are not supported. Pricing $ 50 /Month(s) Usage limits 6,000 requests every 5 hours 45,000 requests per wee"
     },
@@ -414,7 +414,7 @@
       "quota": "456B credits = 9.3x Lite; no weekly cap, no 5-hour cap",
       "offPeak": "-20% credits 00:00-08:00 Beijing",
       "sourceUrl": "https://platform.xiaomimimo.com/",
-      "fetchedAt": "2026-11-29T16:06:11.977Z",
+      "fetchedAt": "2026-11-29T16:10:48.359Z",
       "strategy": "jina",
       "raw": "Pro Pro Dev $44/ mo$50 Pay Yearly $72 off ![Image 8](blob:http://localhost/a77b20e60dfe6ad93bea374312006734) V2.6 Flagsh"
     },
@@ -431,7 +431,7 @@
       "quota": "12,000 / 5h · 60,000 / week",
       "offPeak": "-50% off-peak (outside weekday peak window)",
       "sourceUrl": "https://docs.z.ai/devpack/transition.md",
-      "fetchedAt": "2026-11-29T16:06:10.764Z",
+      "fetchedAt": "2026-11-29T16:10:48.136Z",
       "strategy": "direct",
       "raw": "n current pricing) | | :- | :- | :- | | Lite | \\$18 | \\$9 | | Pro | \\$72 | \\$36 | | Max | \\$160 | \\$80 | Quarterly Plan | Plan | Current Discounted Pr"
     },
@@ -448,7 +448,7 @@
       "quota": "984B credits = 20x Lite; no weekly cap, no 5-hour cap",
       "offPeak": "-20% credits 00:00-08:00 Beijing",
       "sourceUrl": "https://platform.xiaomimimo.com/",
-      "fetchedAt": "2026-11-29T16:06:11.977Z",
+      "fetchedAt": "2026-11-29T16:10:48.359Z",
       "strategy": "jina",
       "raw": "Max Power Dev $88/ mo$100 Pay Yearly $144 off ![Image 1](blob:http://localhost/a77b20e60dfe6ad93bea374312006734) V2.6 Fl"
     },
@@ -465,7 +465,7 @@
       "quota": "12,000 / 5h · 60,000 / week",
       "offPeak": "-50% off-peak (outside weekday peak window)",
       "sourceUrl": "https://docs.bigmodel.cn/cn/coding-plan/notice/usage-revision.md",
-      "fetchedAt": "2026-11-29T16:06:10.993Z",
+      "fetchedAt": "2026-11-29T16:10:50.092Z",
       "strategy": "direct",
       "raw": " 包年 8 折 | | :- | :- | :- | :- | | Lite | 49 | 44.1 | 39.2 | | Pro | 149 | 134.1 | 119.2 | | Max | 469 | 422.1 | 375.2 | * 若您符合[《老套餐迁移与补偿说明》](https://d"
     },
@@ -482,7 +482,7 @@
       "quota": "28,000 / 5h · 140,000 / week",
       "offPeak": "-50% off-peak (outside weekday peak window)",
       "sourceUrl": "https://docs.z.ai/devpack/transition.md",
-      "fetchedAt": "2026-11-29T16:06:10.764Z",
+      "fetchedAt": "2026-11-29T16:10:48.136Z",
       "strategy": "direct",
       "raw": " :- | :- | :- | | Lite | \\$18 | \\$9 | | Pro | \\$72 | \\$36 | | Max | \\$160 | \\$80 | Quarterly Plan | Plan | Current Discounted Price | 50% off (example"
     },
@@ -499,7 +499,7 @@
       "quota": "6,000 requests / 5h · 45,000 / week · 90,000 / month",
       "offPeak": null,
       "sourceUrl": "https://help.aliyun.com/zh/model-studio/coding-plan",
-      "fetchedAt": "2026-11-29T16:06:17.273Z",
+      "fetchedAt": "2026-11-29T16:10:50.753Z",
       "strategy": "direct",
       "raw": "（支持图片理解）、 kimi-k2.5 （支持图片理解）、 glm-5 、 MiniMax-M2.5 更多模型：qwen3.5-plus（支持图片理解） 价格 ¥ 200 /月 用量限制 每 5 小时 6,000 次请求 每周 45,000 次请求 每月 90,000 次请求 新客首月特惠： 首次订阅 Pro 套餐可享"
     },
@@ -516,7 +516,7 @@
       "quota": "28,000 / 5h · 140,000 / week",
       "offPeak": "-50% off-peak (outside weekday peak window)",
       "sourceUrl": "https://docs.bigmodel.cn/cn/coding-plan/notice/usage-revision.md",
-      "fetchedAt": "2026-11-29T16:06:10.994Z",
+      "fetchedAt": "2026-11-29T16:10:50.092Z",
       "strategy": "direct",
       "raw": "| | Lite | 49 | 44.1 | 39.2 | | Pro | 149 | 134.1 | 119.2 | | Max | 469 | 422.1 | 375.2 | * 若您符合[《老套餐迁移与补偿说明》](https://docs.bigmodel.cn/cn/coding-plan"
     }
