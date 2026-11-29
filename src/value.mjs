@@ -49,6 +49,12 @@ export const CONVERTIBLE_PLANS = [
   { vendor: 'copilot', model: 'Claude Opus 5.5', plan: 'Pro', priceUsd: 10, totalCredits: 1_500, fiveHourCredits: null },
   { vendor: 'copilot', model: 'Claude Opus 5.5', plan: 'Pro+', priceUsd: 39, totalCredits: 7_000, fiveHourCredits: null },
   { vendor: 'copilot', model: 'Claude Opus 5.5', plan: 'Max', priceUsd: 100, totalCredits: 20_000, fiveHourCredits: null },
+
+  // NOT subscriptions. DeepSeek has none; these are what $100 of raw API credit buys, included so
+  // the table has a metered baseline to judge flat fees against. Flagged by `payg` throughout.
+  { vendor: 'deepseek', model: 'deepseek-v4-pro peak', plan: '$100 API credit', priceUsd: 100, usdSpend: 100, fiveHourCredits: null, payg: true },
+  { vendor: 'deepseek', model: 'deepseek-v4-pro off-peak', plan: '$100 API credit, off-peak', priceUsd: 100, usdSpend: 100, fiveHourCredits: null, payg: true },
+  { vendor: 'deepseek', model: 'deepseek-flash peak', plan: '$100 API credit (flash)', priceUsd: 100, usdSpend: 100, fiveHourCredits: null, payg: true },
 ];
 
 export function compare() {
@@ -74,6 +80,24 @@ export function compare() {
         leverage: usd / p.priceUsd,
         work: `${p.totalCredits.toLocaleString()} credits × $${API_PRICES.copilot.creditUsd} = $${usd}`,
         sourceUrl: API_PRICES.copilot.source,
+      };
+    }
+
+    // Metered spend needs no quota conversion either: the money is the quota.
+    if (p.payg) {
+      const mk = (w) => p.usdSpend / usdPerTask(price, w);
+      const bounds = Object.entries(WORKLOAD_BOUNDS).map(([k, { w }]) => ({
+        key: k, value: p.usdSpend, leverage: 1, tasks: mk(w),
+      }));
+      return {
+        ...p,
+        tasksMonthly: mk(WORKLOAD),
+        tasksPerFiveHour: null,
+        quotaValueUsd: p.usdSpend,
+        bounds,
+        leverage: 1,
+        work: `$${p.usdSpend} of API credit at $${price.input}/MTok in, $${price.output}/MTok out`,
+        sourceUrl: API_PRICES[p.vendor].source,
       };
     }
 

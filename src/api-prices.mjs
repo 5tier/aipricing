@@ -40,6 +40,18 @@ export const API_PRICES = {
       { name: 'GPT-5.3-Codex', input: 1.75, cached: 0.175, output: 14.00 },
     ],
   },
+  // DeepSeek sells no subscription at all -- API credit only. Included so that "what $100 buys"
+  // has a pay-as-you-go baseline beside the flat-fee plans. Note the off-peak discount is large
+  // (exactly half) and its peak windows are defined against Chinese public holidays.
+  deepseek: {
+    source: 'https://api-docs.deepseek.com/quick_start/pricing',
+    models: [
+      { name: 'deepseek-flash peak', input: 0.30, cached: 0.006, output: 1.20 },
+      { name: 'deepseek-flash off-peak', input: 0.15, cached: 0.003, output: 0.60 },
+      { name: 'deepseek-v4-pro peak', input: 1.32, cached: 0.044, output: 3.96 },
+      { name: 'deepseek-v4-pro off-peak', input: 0.66, cached: 0.022, output: 1.98 },
+    ],
+  },
   mimo: {
     source: 'https://mimo.mi.com/docs/en-US/price/pay-as-you-go',
     models: [
@@ -68,6 +80,18 @@ export const CREDIT_RATES = {
       { name: 'Claude Sonnet 5.5', input: 2.00, cached: 0.10, output: 10.00 },
       { name: 'Claude Haiku 5.5', input: 0.10, cached: 0.01, output: 0.50 },
       { name: 'GPT-5.3-Codex', input: 1.75, cached: 0.175, output: 14.00 },
+    ],
+  },
+  // DeepSeek sells no subscription at all -- API credit only. Included so that "what $100 buys"
+  // has a pay-as-you-go baseline beside the flat-fee plans. Note the off-peak discount is large
+  // (exactly half) and its peak windows are defined against Chinese public holidays.
+  deepseek: {
+    source: 'https://api-docs.deepseek.com/quick_start/pricing',
+    models: [
+      { name: 'deepseek-flash peak', input: 0.30, cached: 0.006, output: 1.20 },
+      { name: 'deepseek-flash off-peak', input: 0.15, cached: 0.003, output: 0.60 },
+      { name: 'deepseek-v4-pro peak', input: 1.32, cached: 0.044, output: 3.96 },
+      { name: 'deepseek-v4-pro off-peak', input: 0.66, cached: 0.022, output: 1.98 },
     ],
   },
   mimo: {

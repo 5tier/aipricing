@@ -76,7 +76,7 @@ function stampBanner(d) {
 // Explicit map, not a ternary: when Copilot was added, the old `vendor === 'glm' ? 'GLM' : 'MiMo'`
 // would have labelled its rows "MiMo" silently. Unknown vendors now fall back to their raw id, which
 // is visibly wrong instead of plausibly wrong.
-const VENDOR_LABEL = { glm: 'GLM', mimo: 'MiMo', copilot: 'Copilot' };
+const VENDOR_LABEL = { glm: 'GLM', mimo: 'MiMo', copilot: 'Copilot', deepseek: 'DeepSeek' };
 
 const vendors = [];
 const seen = new Set();
@@ -202,7 +202,9 @@ ${(() => {
 pay-as-you-go API rate. A plan appears only if its vendor publishes <em>both</em> how quota is consumed
 and what tokens cost; everything else sits in the table underneath, with the specific missing fact.</p>
 ${(() => {
-  const rows = buildComparison().sort((a, b) => b.bounds[0].leverage - a.bounds[0].leverage);
+  // Subscriptions first, ranked by leverage; metered baselines grouped underneath so a reader never
+// has to notice which is which mid-column.
+const rows = buildComparison().sort((a, b) => (a.payg ?? 0) - (b.payg ?? 0) || b.bounds[0].leverage - a.bounds[0].leverage);
   const n = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d });
   return `
   <table class="plans">
@@ -214,13 +216,19 @@ ${(() => {
       ${rows.map((r) => `
         <tr>
           <th scope="row">${esc(VENDOR_LABEL[r.vendor] ?? r.vendor)} ${esc(r.plan)}<span class="offpeak">${esc(r.apiModel)}</span></th>
-          <td>$${r.priceUsd}/mo</td>
+          <td>${r.payg ? '$100 top-up' : `$${r.priceUsd}/mo`}</td>
           <td>${n(r.tasksMonthly)}</td>
-          <td>~$${n(r.quotaValueUsd)}/mo</td>
-          <td class="price">×${r.bounds[0].leverage.toFixed(1)}<span class="offpeak">cold ×${r.bounds[1].leverage.toFixed(1)}</span></td>
+          <td>${r.payg ? `~$${n(r.quotaValueUsd)} per top-up` : `~$${n(r.quotaValueUsd)}/mo`}</td>
+          <td class="price">${r.payg ? '—<span class="offpeak">metered</span>' : `×${r.bounds[0].leverage.toFixed(1)}<span class="offpeak">cold ×${r.bounds[1].leverage.toFixed(1)}</span>`}</td>
         </tr>`).join('')}
     </tbody>
   </table>
+  <p class="quota"><strong>DeepSeek has no subscription.</strong> Its rows are $100 of raw API credit,
+  not a plan, so they carry no leverage figure — metered spend is by definition 1x its own price. They
+  are here as the baseline a flat fee should be judged against: $100 pay-as-you-go buys roughly
+  ${(() => { const d = buildComparison().filter((r) => r.payg); const pro = d.find((r) => r.model.includes('v4-pro') && !r.model.includes('off')); const fl = d.find((r) => r.model.includes('flash')); return `${Math.round(pro.tasksMonthly)} tasks on v4-pro, or ${Math.round(fl.tasksMonthly)} on flash`; })()}
+  per month, against Copilot Max&#39;s ~26 on Claude Opus for the same $100. DeepSeek also halves its
+  rates off-peak, defined against Chinese public holidays.</p>
   <p class="quota"><strong>Leverage is the column to read.</strong> Absolute dollar values move up to
   10x depending on how much of your input hits the prompt cache, but because credit discounts track API
   cache discounts almost exactly, the ratio barely shifts between warm and cold workloads — under 1.1x
