@@ -153,6 +153,7 @@ ${stampBanner(data)}
 <main>
 ${statusBanner}
 
+<h2>Plans and prices</h2>
 ${vendors.join('\n')}
 
 <h2>Copilot Max vs Claude Max</h2>
